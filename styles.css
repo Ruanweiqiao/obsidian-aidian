@@ -251,3 +251,11 @@
   white-space: pre-wrap;
   word-break: break-all;
 }
+
+.aidian-dragging {
+  opacity: 0.4;
+}
+
+.aidian-drag-over {
+  border-top: 2px solid var(--interactive-accent);
+}

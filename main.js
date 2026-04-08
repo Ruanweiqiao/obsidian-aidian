@@ -273,15 +273,48 @@ class AidianSettingTab extends PluginSettingTab {
 
   renderLLMList(container) {
     container.empty();
+    let dragSrcIdx = null;
+
     this.plugin.settings.llms.forEach((llm, idx) => {
       const row = container.createDiv({ cls: 'aidian-llm-row' });
-      row.createSpan({ cls: 'aidian-drag-handle', text: '☰' });
+      row.setAttribute('draggable', 'true');
+      row.dataset.idx = String(idx);
+
+      const handle = row.createSpan({ cls: 'aidian-drag-handle', text: '☰' });
       row.createSpan({ text: llm.name, cls: 'aidian-llm-name' });
       row.createSpan({ text: llm.url, cls: 'aidian-llm-url' });
 
       const delBtn = row.createEl('button', { text: '🗑', cls: 'aidian-icon-btn' });
       delBtn.addEventListener('click', async () => {
         this.plugin.settings.llms.splice(idx, 1);
+        await this.plugin.saveSettings();
+        this.renderLLMList(container);
+        this.plugin.refreshViews();
+      });
+
+      // 拖拽事件
+      row.addEventListener('dragstart', (e) => {
+        dragSrcIdx = idx;
+        e.dataTransfer.effectAllowed = 'move';
+        row.addClass('aidian-dragging');
+      });
+      row.addEventListener('dragend', () => {
+        row.removeClass('aidian-dragging');
+        container.querySelectorAll('.aidian-llm-row').forEach(r => r.removeClass('aidian-drag-over'));
+      });
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        container.querySelectorAll('.aidian-llm-row').forEach(r => r.removeClass('aidian-drag-over'));
+        row.addClass('aidian-drag-over');
+      });
+      row.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        const targetIdx = parseInt(row.dataset.idx);
+        if (dragSrcIdx === null || dragSrcIdx === targetIdx) return;
+        const llms = this.plugin.settings.llms;
+        const [moved] = llms.splice(dragSrcIdx, 1);
+        llms.splice(targetIdx, 0, moved);
         await this.plugin.saveSettings();
         this.renderLLMList(container);
         this.plugin.refreshViews();
