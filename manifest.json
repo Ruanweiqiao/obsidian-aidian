@@ -1,0 +1,9 @@
+{
+  "id": "aidian",
+  "name": "Aidian",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Chat with AI assistants (ChatGPT, Gemini, Claude, etc.) inside Obsidian.",
+  "author": "",
+  "isDesktopOnly": true
+}
