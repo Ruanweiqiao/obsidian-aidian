@@ -17,12 +17,69 @@ const DEFAULT_SETTINGS = {
   maxTabs: 8,
 };
 
+class AidianView extends ItemView {
+  getViewType() { return VIEW_TYPE_AIDIAN; }
+  getDisplayText() { return 'Aidian'; }
+  getIcon() { return 'layout-grid'; }
+  async onOpen() {}
+  async onClose() {}
+}
+
+class AidianSettingTab extends PluginSettingTab {
+  display() {}
+}
+
 class AidianPlugin extends Plugin {
   async onload() {
-    console.log('Aidian loaded');
+    await this.loadSettings();
+
+    this.registerView(VIEW_TYPE_AIDIAN, (leaf) => new AidianView(leaf, this));
+
+    this.addRibbonIcon('layout-grid', 'Aidian', () => this.activateView());
+
+    this.addCommand({
+      id: 'open-aidian',
+      name: '打开 Aidian',
+      callback: () => this.activateView(),
+    });
+
+    this.addSettingTab(new AidianSettingTab(this.app, this));
   }
+
   async onunload() {
-    console.log('Aidian unloaded');
+    this.app.workspace.detachLeavesOfType(VIEW_TYPE_AIDIAN);
+  }
+
+  async loadSettings() {
+    const saved = await this.loadData();
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+    if (!this.settings.llms || this.settings.llms.length === 0) {
+      this.settings.llms = [...DEFAULT_LLMS];
+    }
+  }
+
+  async saveSettings() {
+    await this.saveData(this.settings);
+  }
+
+  async activateView() {
+    const existing = this.app.workspace.getLeavesOfType(VIEW_TYPE_AIDIAN);
+    if (existing.length > 0) {
+      this.app.workspace.revealLeaf(existing[0]);
+      return;
+    }
+    const leaf = this.app.workspace.getRightLeaf(false);
+    await leaf.setViewState({ type: VIEW_TYPE_AIDIAN, active: true });
+    this.app.workspace.revealLeaf(leaf);
+  }
+
+  refreshViews() {
+    this.app.workspace.getLeavesOfType(VIEW_TYPE_AIDIAN).forEach(leaf => {
+      if (leaf.view instanceof AidianView) {
+        const qb = leaf.view.containerEl.querySelector('.aidian-quick-bar');
+        if (qb) leaf.view.renderQuickBar(qb);
+      }
+    });
   }
 }
 
