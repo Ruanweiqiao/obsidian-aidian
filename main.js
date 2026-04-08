@@ -17,6 +17,89 @@ const DEFAULT_SETTINGS = {
   maxTabs: 8,
 };
 
+class TabManager {
+  constructor(containerEl, maxTabs) {
+    this.tabs = [];
+    this.containerEl = containerEl;
+    this.maxTabs = maxTabs;
+    this.counter = {};
+  }
+
+  create(llm) {
+    if (this.tabs.length >= this.maxTabs) {
+      new Notice('请先关闭一个标签（已达最大标签数）');
+      return null;
+    }
+
+    this.counter[llm.key] = (this.counter[llm.key] || 0) + 1;
+    const count = this.counter[llm.key];
+    const id = `tab-${llm.key}-${Date.now()}`;
+    const label = count === 1 ? llm.name : `${llm.name}·${count}`;
+
+    const webviewEl = document.createElement('webview');
+    webviewEl.setAttribute('src', llm.url);
+    webviewEl.setAttribute('partition', `persist:aidian-${llm.key}`);
+    webviewEl.addClass('aidian-webview');
+    webviewEl.style.display = 'none';
+
+    webviewEl.addEventListener('did-fail-load', (e) => {
+      // -3 = ERR_ABORTED（正常导航取消，忽略）
+      if (e.errorCode === -3) return;
+      webviewEl.style.display = 'none';
+      const errEl = this.containerEl.createDiv({ cls: 'aidian-error' });
+      errEl.createEl('p', { text: `页面加载失败（错误码 ${e.errorCode}）` });
+      const retryBtn = errEl.createEl('button', { text: '重试', cls: 'aidian-btn' });
+      retryBtn.addEventListener('click', () => {
+        errEl.remove();
+        webviewEl.style.display = 'flex';
+        webviewEl.reload();
+      });
+      tab._errEl = errEl;
+    });
+
+    this.containerEl.appendChild(webviewEl);
+
+    const tab = { id, llmKey: llm.key, label, webviewEl, active: false, _errEl: null };
+    this.tabs.push(tab);
+    this.activate(id);
+    return tab;
+  }
+
+  activate(id) {
+    this.tabs.forEach(t => {
+      const isActive = t.id === id;
+      t.active = isActive;
+      t.webviewEl.style.display = isActive ? 'flex' : 'none';
+      if (t._errEl) t._errEl.style.display = isActive ? 'block' : 'none';
+    });
+  }
+
+  // Returns true if no tabs remain after closing
+  close(id) {
+    const idx = this.tabs.findIndex(t => t.id === id);
+    if (idx === -1) return false;
+    const tab = this.tabs[idx];
+    tab.webviewEl.remove();
+    if (tab._errEl) tab._errEl.remove();
+    this.tabs.splice(idx, 1);
+
+    if (this.tabs.length > 0) {
+      const nextIdx = Math.min(idx, this.tabs.length - 1);
+      this.activate(this.tabs[nextIdx].id);
+    }
+    return this.tabs.length === 0;
+  }
+
+  destroy() {
+    this.tabs.forEach(t => {
+      t.webviewEl.remove();
+      if (t._errEl) t._errEl.remove();
+    });
+    this.tabs = [];
+    this.counter = {};
+  }
+}
+
 class AidianView extends ItemView {
   getViewType() { return VIEW_TYPE_AIDIAN; }
   getDisplayText() { return 'Aidian'; }
