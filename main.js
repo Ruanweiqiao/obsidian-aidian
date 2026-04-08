@@ -210,7 +210,123 @@ class AidianView extends ItemView {
 }
 
 class AidianSettingTab extends PluginSettingTab {
-  display() {}
+  constructor(app, plugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+
+  display() {
+    const { containerEl } = this;
+    containerEl.empty();
+    containerEl.createEl('h2', { text: 'Aidian 设置' });
+
+    // LLM 列表
+    containerEl.createEl('h3', { text: 'LLM 列表' });
+    const llmList = containerEl.createDiv({ cls: 'aidian-settings-list' });
+    this.renderLLMList(llmList);
+
+    new Setting(containerEl)
+      .addButton(btn => btn
+        .setButtonText('+ 添加自定义 LLM')
+        .onClick(() => this.showAddLLMForm(llmList)));
+
+    // 最大标签数
+    new Setting(containerEl)
+      .setName('最大同时标签数')
+      .setDesc('超过此数量时将提示关闭旧标签')
+      .addText(text => text
+        .setValue(String(this.plugin.settings.maxTabs))
+        .onChange(async (val) => {
+          const n = parseInt(val);
+          if (!isNaN(n) && n > 0) {
+            this.plugin.settings.maxTabs = n;
+            await this.plugin.saveSettings();
+          }
+        }));
+
+    // webview 配置说明
+    containerEl.createEl('h3', { text: '⚠ webview 配置' });
+    containerEl.createEl('p', {
+      text: 'Aidian 使用 Electron webview，需要在 Obsidian 启动参数中启用。'
+    });
+
+    const platform = typeof process !== 'undefined' ? process.platform : 'win32';
+    let pathHint;
+    if (platform === 'win32') {
+      pathHint = '文件：%APPDATA%\\Obsidian\\obsidian.json\n添加字段："additionalArgs": ["--enable-features=WebviewTag"]';
+    } else if (platform === 'darwin') {
+      pathHint = '文件：~/Library/Application Support/obsidian/obsidian.json\n添加字段："additionalArgs": ["--enable-features=WebviewTag"]';
+    } else {
+      pathHint = '文件：~/.config/obsidian/obsidian.json\n添加字段："additionalArgs": ["--enable-features=WebviewTag"]';
+    }
+
+    containerEl.createEl('pre', { text: pathHint, cls: 'aidian-code-block' });
+
+    new Setting(containerEl)
+      .addButton(btn => btn
+        .setButtonText('复制配置说明')
+        .onClick(() => {
+          navigator.clipboard.writeText(pathHint);
+          new Notice('已复制到剪贴板');
+        }));
+  }
+
+  renderLLMList(container) {
+    container.empty();
+    this.plugin.settings.llms.forEach((llm, idx) => {
+      const row = container.createDiv({ cls: 'aidian-llm-row' });
+      row.createSpan({ cls: 'aidian-drag-handle', text: '☰' });
+      row.createSpan({ text: llm.name, cls: 'aidian-llm-name' });
+      row.createSpan({ text: llm.url, cls: 'aidian-llm-url' });
+
+      const delBtn = row.createEl('button', { text: '🗑', cls: 'aidian-icon-btn' });
+      delBtn.addEventListener('click', async () => {
+        this.plugin.settings.llms.splice(idx, 1);
+        await this.plugin.saveSettings();
+        this.renderLLMList(container);
+        this.plugin.refreshViews();
+      });
+    });
+  }
+
+  showAddLLMForm(listContainer) {
+    // 防止重复添加表单
+    if (listContainer.querySelector('.aidian-add-form')) return;
+
+    const form = listContainer.createDiv({ cls: 'aidian-add-form' });
+    const nameInput = form.createEl('input', {
+      placeholder: '名称（如 Kimi）',
+      cls: 'aidian-input',
+      type: 'text'
+    });
+    const urlInput = form.createEl('input', {
+      placeholder: 'URL（如 https://kimi.moonshot.cn）',
+      cls: 'aidian-input',
+      type: 'text'
+    });
+
+    const btnRow = form.createDiv({ cls: 'aidian-form-btns' });
+    const saveBtn = btnRow.createEl('button', { text: '添加', cls: 'aidian-btn mod-cta' });
+    const cancelBtn = btnRow.createEl('button', { text: '取消', cls: 'aidian-btn' });
+
+    saveBtn.addEventListener('click', async () => {
+      const name = nameInput.value.trim();
+      const url = urlInput.value.trim();
+
+      if (!name) { new Notice('请输入 LLM 名称'); return; }
+      try { new URL(url); } catch { new Notice('URL 格式不正确，请以 https:// 开头'); return; }
+
+      const key = name.toLowerCase().replace(/[\s\/]+/g, '-');
+      this.plugin.settings.llms.push({ key, name, url });
+      await this.plugin.saveSettings();
+      form.remove();
+      this.renderLLMList(listContainer);
+      this.plugin.refreshViews();
+    });
+
+    cancelBtn.addEventListener('click', () => form.remove());
+    nameInput.focus();
+  }
 }
 
 class AidianPlugin extends Plugin {
