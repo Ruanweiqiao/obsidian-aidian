@@ -42,6 +42,13 @@ class TabManager {
     webviewEl.addClass('aidian-webview');
     webviewEl.style.display = 'none';
 
+    this.containerEl.appendChild(webviewEl);
+
+    const tab = { id, llmKey: llm.key, label, webviewEl, active: false, _errEl: null };
+    this.tabs.push(tab);
+    this.activate(id);
+
+    // did-fail-load registered AFTER tab is created
     webviewEl.addEventListener('did-fail-load', (e) => {
       // -3 = ERR_ABORTED（正常导航取消，忽略）
       if (e.errorCode === -3) return;
@@ -51,17 +58,13 @@ class TabManager {
       const retryBtn = errEl.createEl('button', { text: '重试', cls: 'aidian-btn' });
       retryBtn.addEventListener('click', () => {
         errEl.remove();
+        tab._errEl = null;
         webviewEl.style.display = 'flex';
         webviewEl.reload();
       });
       tab._errEl = errEl;
     });
 
-    this.containerEl.appendChild(webviewEl);
-
-    const tab = { id, llmKey: llm.key, label, webviewEl, active: false, _errEl: null };
-    this.tabs.push(tab);
-    this.activate(id);
     return tab;
   }
 
@@ -120,7 +123,7 @@ class AidianView extends ItemView {
 
     // webview 可用性检测
     const testWv = document.createElement('webview');
-    const webviewAvailable = testWv.tagName.toLowerCase() === 'webview';
+    const webviewAvailable = typeof testWv.getURL === 'function';
 
     if (!webviewAvailable) {
       const warning = containerEl.createDiv({ cls: 'aidian-warning' });
