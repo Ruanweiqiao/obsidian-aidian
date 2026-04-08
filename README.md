@@ -24,7 +24,7 @@ Aidian 是一个 Obsidian 桌面插件，将 ChatGPT、Gemini、豆包、DeepSee
 
 **手动安装**
 
-1. 前往 [Releases](https://github.com/YOUR_USERNAME/obsidian-aidian/releases) 下载最新的 `main.js`、`manifest.json`、`styles.css`
+1. 前往 [Releases](https://github.com/Ruanweiqiao/obsidian-aidian/releases) 下载最新的 `main.js`、`manifest.json`、`styles.css`
 2. 在你的 Vault 中创建 `.obsidian/plugins/aidian/` 目录
 3. 将三个文件复制进去
 4. Obsidian → 设置 → 第三方插件 → 刷新 → 启用 **Aidian**
@@ -76,7 +76,7 @@ Aidian is an Obsidian desktop plugin that embeds AI chat websites — ChatGPT, G
 
 **Manual**
 
-1. Go to [Releases](https://github.com/YOUR_USERNAME/obsidian-aidian/releases) and download the latest `main.js`, `manifest.json`, and `styles.css`
+1. Go to [Releases](https://github.com/Ruanweiqiao/obsidian-aidian/releases) and download the latest `main.js`, `manifest.json`, and `styles.css`
 2. Create `.obsidian/plugins/aidian/` in your Vault
 3. Copy the three files into that folder
 4. Obsidian → Settings → Community Plugins → Refresh → Enable **Aidian**
