@@ -32,7 +32,7 @@ Aidian 是一个 Obsidian 桌面插件，将 ChatGPT、Gemini、豆包、DeepSee
 **BRAT（自动更新）**
 
 1. 安装社区插件 [BRAT](https://github.com/TfTHacker/obsidian42-brat)
-2. BRAT 设置 → Add Beta plugin → 填入 `YOUR_USERNAME/obsidian-aidian`
+2. BRAT 设置 → Add Beta plugin → 填入 `Ruanweiqiao/obsidian-aidian`
 3. 在第三方插件列表中启用 Aidian
 
 ### 使用
@@ -84,7 +84,7 @@ Aidian is an Obsidian desktop plugin that embeds AI chat websites — ChatGPT, G
 **BRAT (auto-updates)**
 
 1. Install the community plugin [BRAT](https://github.com/TfTHacker/obsidian42-brat)
-2. BRAT settings → Add Beta plugin → enter `YOUR_USERNAME/obsidian-aidian`
+2. BRAT settings → Add Beta plugin → enter `Ruanweiqiao/obsidian-aidian`
 3. Enable Aidian in Community Plugins
 
 ### Usage
