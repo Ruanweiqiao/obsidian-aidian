@@ -101,11 +101,112 @@ class TabManager {
 }
 
 class AidianView extends ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+    this.tabManager = null;
+    this.tabBarEl = null;
+    this.emptyStateEl = null;
+  }
+
   getViewType() { return VIEW_TYPE_AIDIAN; }
   getDisplayText() { return 'Aidian'; }
   getIcon() { return 'layout-grid'; }
-  async onOpen() {}
-  async onClose() {}
+
+  async onOpen() {
+    const { containerEl } = this;
+    containerEl.empty();
+    containerEl.addClass('aidian-container');
+
+    // webview 可用性检测
+    const testWv = document.createElement('webview');
+    const webviewAvailable = testWv.tagName.toLowerCase() === 'webview';
+
+    if (!webviewAvailable) {
+      const warning = containerEl.createDiv({ cls: 'aidian-warning' });
+      warning.createEl('strong', { text: '⚠ 需要启用 webview 支持' });
+      warning.createEl('p', {
+        text: '请在 Obsidian 启动参数中添加 --enable-features=WebviewTag，重启后生效。详见设置页。'
+      });
+      return;
+    }
+
+    // LLM 快捷栏
+    const quickBar = containerEl.createDiv({ cls: 'aidian-quick-bar' });
+    this.renderQuickBar(quickBar);
+
+    // 实例标签栏
+    this.tabBarEl = containerEl.createDiv({ cls: 'aidian-tab-bar' });
+
+    // webview 容器
+    const webviewContainer = containerEl.createDiv({ cls: 'aidian-webview-container' });
+
+    // 空状态提示
+    this.emptyStateEl = webviewContainer.createDiv({ cls: 'aidian-empty-state' });
+    this.emptyStateEl.setText('点击上方按钮开始与 AI 聊天');
+
+    this.tabManager = new TabManager(webviewContainer, this.plugin.settings.maxTabs);
+  }
+
+  renderQuickBar(quickBar) {
+    quickBar.empty();
+    this.plugin.settings.llms.forEach(llm => {
+      const btn = quickBar.createEl('button', { cls: 'aidian-llm-btn', text: llm.name });
+      btn.addEventListener('click', () => {
+        const tab = this.tabManager.create(llm);
+        if (tab) {
+          this.emptyStateEl.style.display = 'none';
+          this.renderTabBar();
+        }
+      });
+    });
+
+    const addBtn = quickBar.createEl('button', {
+      cls: 'aidian-llm-btn aidian-add-btn',
+      text: '+'
+    });
+    addBtn.title = '在设置中添加 LLM';
+    addBtn.addEventListener('click', () => {
+      this.app.setting.open();
+      this.app.setting.openTabById('aidian');
+    });
+  }
+
+  renderTabBar() {
+    if (!this.tabBarEl) return;
+    this.tabBarEl.empty();
+    const tabs = this.tabManager.tabs;
+
+    if (tabs.length === 0) {
+      this.emptyStateEl.style.display = 'flex';
+      return;
+    }
+
+    tabs.forEach(tab => {
+      const tabEl = this.tabBarEl.createDiv({
+        cls: 'aidian-tab' + (tab.active ? ' aidian-tab-active' : '')
+      });
+      tabEl.createSpan({ text: tab.label });
+
+      tabEl.addEventListener('click', (e) => {
+        if (e.target.classList.contains('aidian-tab-close')) return;
+        this.tabManager.activate(tab.id);
+        this.renderTabBar();
+      });
+
+      const closeBtn = tabEl.createEl('span', { cls: 'aidian-tab-close', text: '×' });
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isEmpty = this.tabManager.close(tab.id);
+        if (isEmpty) this.emptyStateEl.style.display = 'flex';
+        this.renderTabBar();
+      });
+    });
+  }
+
+  async onClose() {
+    if (this.tabManager) this.tabManager.destroy();
+  }
 }
 
 class AidianSettingTab extends PluginSettingTab {
