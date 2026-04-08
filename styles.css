@@ -1,1 +1,253 @@
-/* Aidian styles */
+/* ===== 容器 ===== */
+.aidian-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ===== LLM 快捷栏 ===== */
+.aidian-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  flex-shrink: 0;
+}
+
+.aidian-llm-btn {
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.aidian-llm-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.aidian-add-btn {
+  font-weight: bold;
+  color: var(--text-muted);
+}
+
+/* ===== 实例标签栏 ===== */
+.aidian-tab-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+.aidian-tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: transparent;
+}
+
+.aidian-tab:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.aidian-tab-active {
+  background: var(--background-primary);
+  border-color: var(--background-modifier-border);
+  color: var(--text-normal);
+}
+
+.aidian-tab-close {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-muted);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.aidian-tab-close:hover {
+  color: var(--text-error);
+  background: var(--background-modifier-error);
+}
+
+/* ===== webview 容器 ===== */
+.aidian-webview-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.aidian-webview {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: flex;
+}
+
+/* ===== 空状态 ===== */
+.aidian-empty-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* ===== 警告条 ===== */
+.aidian-warning {
+  margin: 12px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--background-modifier-error);
+  color: var(--text-error);
+  border: 1px solid var(--text-error);
+}
+
+.aidian-warning p {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+/* ===== 加载失败提示 ===== */
+.aidian-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+}
+
+/* ===== 通用按钮 ===== */
+.aidian-btn {
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.aidian-btn:hover {
+  background: var(--background-modifier-hover);
+}
+
+.aidian-btn.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+/* ===== 设置页 ===== */
+.aidian-settings-list {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.aidian-llm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.aidian-llm-row:last-child {
+  border-bottom: none;
+}
+
+.aidian-drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.aidian-llm-name {
+  font-weight: 500;
+  min-width: 80px;
+  flex-shrink: 0;
+}
+
+.aidian-llm-url {
+  color: var(--text-muted);
+  font-size: 12px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aidian-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.aidian-icon-btn:hover {
+  background: var(--background-modifier-error);
+}
+
+.aidian-add-form {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.aidian-form-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.aidian-input {
+  padding: 4px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 13px;
+  width: 100%;
+}
+
+.aidian-code-block {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
