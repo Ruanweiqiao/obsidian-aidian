@@ -115,21 +115,6 @@
   pointer-events: none;
 }
 
-/* ===== 警告条 ===== */
-.aidian-warning {
-  margin: 12px;
-  padding: 12px 16px;
-  border-radius: 6px;
-  background: var(--background-modifier-error);
-  color: var(--text-error);
-  border: 1px solid var(--text-error);
-}
-
-.aidian-warning p {
-  margin: 6px 0 0;
-  font-size: 13px;
-}
-
 /* ===== 加载失败提示 ===== */
 .aidian-error {
   position: absolute;

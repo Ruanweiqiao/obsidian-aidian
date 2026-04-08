@@ -121,19 +121,6 @@ class AidianView extends ItemView {
     containerEl.empty();
     containerEl.addClass('aidian-container');
 
-    // webview 可用性检测
-    const testWv = document.createElement('webview');
-    const webviewAvailable = typeof testWv.getURL === 'function';
-
-    if (!webviewAvailable) {
-      const warning = containerEl.createDiv({ cls: 'aidian-warning' });
-      warning.createEl('strong', { text: '⚠ 需要启用 webview 支持' });
-      warning.createEl('p', {
-        text: '请在 Obsidian 启动参数中添加 --enable-features=WebviewTag，重启后生效。详见设置页。'
-      });
-      return;
-    }
-
     // LLM 快捷栏
     const quickBar = containerEl.createDiv({ cls: 'aidian-quick-bar' });
     this.renderQuickBar(quickBar);
@@ -245,32 +232,6 @@ class AidianSettingTab extends PluginSettingTab {
             this.plugin.settings.maxTabs = n;
             await this.plugin.saveSettings();
           }
-        }));
-
-    // webview 配置说明
-    containerEl.createEl('h3', { text: '⚠ webview 配置' });
-    containerEl.createEl('p', {
-      text: 'Aidian 使用 Electron webview，需要在 Obsidian 启动参数中启用。'
-    });
-
-    const platform = typeof process !== 'undefined' ? process.platform : 'win32';
-    let pathHint;
-    if (platform === 'win32') {
-      pathHint = '文件：%APPDATA%\\Obsidian\\obsidian.json\n添加字段："additionalArgs": ["--enable-features=WebviewTag"]';
-    } else if (platform === 'darwin') {
-      pathHint = '文件：~/Library/Application Support/obsidian/obsidian.json\n添加字段："additionalArgs": ["--enable-features=WebviewTag"]';
-    } else {
-      pathHint = '文件：~/.config/obsidian/obsidian.json\n添加字段："additionalArgs": ["--enable-features=WebviewTag"]';
-    }
-
-    containerEl.createEl('pre', { text: pathHint, cls: 'aidian-code-block' });
-
-    new Setting(containerEl)
-      .addButton(btn => btn
-        .setButtonText('复制配置说明')
-        .onClick(() => {
-          navigator.clipboard.writeText(pathHint);
-          new Notice('已复制到剪贴板');
         }));
   }
 
